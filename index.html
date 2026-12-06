@@ -1,0 +1,616 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#173d33">
+  <title>109 年土木工程技師｜選擇題練習</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --forest: #173d33;
+      --forest-dark: #102e26;
+      --ink: #182d26;
+      --muted: #4d6259;
+      --line: #cad8cf;
+      --canvas: #f3f6f3;
+      --white: #fff;
+      --green-soft: #e3efe6;
+      --blueprint: rgba(213, 238, 215, .13);
+      --red: #852c38;
+      --red-soft: #fff3f4;
+      --amber: #735117;
+      --amber-soft: #fff3d9;
+      font-family: "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", system-ui, sans-serif;
+      line-height: 1.55;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--canvas); color: var(--ink); }
+    a { color: var(--forest); text-underline-offset: .2em; }
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+    :focus-visible { outline: 3px solid #96601b; outline-offset: 3px; }
+    [hidden] { display: none !important; }
+
+    .wrap { width: min(100% - 3rem, 73rem); margin-inline: auto; }
+    .masthead {
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
+      color: #f7fff8;
+      background: var(--forest);
+    }
+    .masthead::after {
+      position: absolute;
+      inset: 0 0 0 42%;
+      z-index: -1;
+      pointer-events: none;
+      content: "";
+      background-image: linear-gradient(var(--blueprint) 1px, transparent 1px),
+        linear-gradient(90deg, var(--blueprint) 1px, transparent 1px);
+      background-size: 29px 29px;
+      mask-image: linear-gradient(90deg, transparent, #000 75%);
+    }
+    .masthead .wrap { padding-block: clamp(2.35rem, 5vw, 4.6rem); }
+    .eyebrow { margin: 0 0 .65rem; color: #d0ebd7; font-size: .9rem; font-weight: 650; letter-spacing: .14em; }
+    h1 { margin: 0; font-size: clamp(1.85rem, 5.1vw, 3.55rem); font-weight: 820; line-height: 1.2; letter-spacing: .02em; }
+    .masthead p:last-child { margin: 1rem 0 0; color: #deeee1; }
+
+    .workbench {
+      display: grid;
+      grid-template-columns: minmax(14rem, 17rem) minmax(0, 1fr);
+      align-items: start;
+      gap: clamp(1.2rem, 3vw, 2.65rem);
+      padding-block: 2rem 3rem;
+    }
+    .rail {
+      position: sticky;
+      top: 1rem;
+      max-height: calc(100vh - 2rem);
+      overflow: auto;
+      background: var(--white);
+      border: 1px solid var(--line);
+      border-radius: .85rem;
+      padding: 1.1rem;
+    }
+    .progress-line { display: flex; justify-content: space-between; align-items: baseline; gap: .5rem; }
+    .progress-line strong { font-size: .92rem; }
+    .progress-line span { font-size: .91rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+    progress { width: 100%; height: .5rem; margin-top: .5rem; border: 0; border-radius: 1rem; vertical-align: top; background: #e6ece7; }
+    progress::-webkit-progress-bar { border-radius: 1rem; background: #e6ece7; }
+    progress::-webkit-progress-value { border-radius: 1rem; background: #2d765c; }
+    progress::-moz-progress-bar { border-radius: 1rem; background: #2d765c; }
+    .subjects { display: grid; gap: .28rem; margin-block: .9rem; }
+    .subject-tab {
+      display: flex;
+      justify-content: space-between;
+      gap: .5rem;
+      width: 100%;
+      text-align: left;
+      padding: .52rem .65rem;
+      border: 1px solid transparent;
+      border-radius: .5rem;
+      background: transparent;
+      color: var(--ink);
+      font-size: .94rem;
+    }
+    .subject-tab span:last-child { color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .subject-tab:hover { background: var(--canvas); }
+    .subject-tab[aria-current="true"] { color: var(--forest-dark); border-color: #a7c2ad; background: var(--green-soft); font-weight: 720; }
+    .question-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: .35rem; }
+    .jump {
+      padding: .38rem 0;
+      border: 1px solid var(--line);
+      border-radius: .4rem;
+      background: var(--white);
+      color: var(--ink);
+      font-size: .86rem;
+      font-variant-numeric: tabular-nums;
+    }
+    .jump[data-active="true"] { border-color: #739685; }
+    .jump[data-state="answered"], .jump[data-state="correct"] { background: var(--green-soft); color: #16472e; font-weight: 740; }
+    .jump[data-state="wrong"] { background: var(--red-soft); color: var(--red); font-weight: 740; }
+    .jump[data-state="skipped"] { background: var(--amber-soft); color: var(--amber); }
+    .jump:hover { border-color: var(--forest); box-shadow: inset 0 0 0 1px var(--forest); }
+    .rail .button { width: 100%; margin-top: 1rem; }
+    .storage-note { margin: .65rem 0 0; font-size: .82rem; color: var(--muted); }
+
+    .section-meta { margin: 0 0 .15rem; color: var(--muted); font-size: .95rem; font-variant-numeric: tabular-nums; }
+    h2 { margin: 0; font-size: clamp(1.6rem, 3vw, 2.25rem); line-height: 1.3; }
+    h3 { margin: 0; font-size: 1rem; }
+    .question-list { display: grid; gap: 1rem; margin-top: 1.15rem; }
+    .question {
+      min-width: 0;
+      margin: 0;
+      padding: 1.15rem 1.25rem 1.25rem;
+      background: var(--white);
+      border: 1px solid var(--line);
+      border-radius: .85rem;
+      scroll-margin-top: 1rem;
+    }
+    .question-title {
+      margin: 0 0 .9rem;
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      align-items: start;
+      gap: .75rem;
+      font-size: 1.04rem;
+      font-weight: 650;
+    }
+    .number { display: inline-grid; place-items: center; min-width: 2.2rem; padding: .1rem .35rem; border-radius: .32rem; color: var(--forest-dark); background: var(--green-soft); font-size: .93rem; font-variant-numeric: tabular-nums; }
+    .stem { white-space: pre-line; overflow-wrap: anywhere; }
+    .options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem; }
+    .options.long { grid-template-columns: 1fr; }
+    .option {
+      display: flex;
+      align-items: baseline;
+      gap: .55rem;
+      min-width: 0;
+      padding: .58rem .7rem;
+      border: 1px solid var(--line);
+      border-radius: .5rem;
+      color: var(--ink);
+      background: var(--white);
+      overflow-wrap: anywhere;
+    }
+    .option:not([data-result]) { cursor: pointer; }
+    .option:not([data-result]):hover { border-color: #698e79; background: #f6fbf7; }
+    .option:has(input:checked) { border-color: #648e75; background: var(--green-soft); }
+    .option:has(input:focus-visible) { outline: 2px solid #96601b; outline-offset: 1px; }
+    .option input { width: 1.12rem; height: 1.12rem; margin: 0; flex: 0 0 auto; align-self: center; accent-color: #246349; }
+    .option .letter { font-size: .92rem; font-weight: 750; }
+    .option[data-result="correct"] { border-color: #639279; background: var(--green-soft); }
+    .option[data-result="wrong"] { border-color: #ad636c; background: var(--red-soft); }
+    .option[data-result="wrong"] input { accent-color: var(--red); }
+    .option[data-result] { cursor: default; }
+    .explanation { margin: .85rem 0 0; padding: .8rem .9rem; border-radius: .5rem; background: var(--canvas); }
+    .explanation strong { display: block; }
+    .explanation p { margin: .32rem 0 0; }
+    .explanation small { display: block; margin-top: .36rem; color: var(--muted); font-size: .86rem; }
+
+    .actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .55rem; margin-top: 1.15rem; }
+    .button { display: inline-flex; align-items: center; justify-content: center; padding: .55rem 1rem; min-height: 2.65rem; border-radius: .5rem; border: 1px solid #92aa9b; background: var(--white); color: var(--forest-dark); font-weight: 700; }
+    .button:hover { background: var(--canvas); }
+    .primary { background: var(--forest); color: var(--white); border-color: var(--forest); }
+    .primary:hover { background: var(--forest-dark); }
+    .button:disabled { opacity: .55; cursor: default; }
+    .result { padding: 1.2rem 1.3rem; margin-bottom: 1.5rem; border: 1px solid #9bbb9f; border-radius: .85rem; background: var(--green-soft); }
+    .result .score { margin: .4rem 0 .12rem; font-size: 2rem; line-height: 1.15; font-weight: 820; font-variant-numeric: tabular-nums; }
+    .result p { margin: .35rem 0 0; color: var(--muted); }
+    .result .button { margin-top: .9rem; }
+
+    footer { border-top: 1px solid var(--line); padding: 1.15rem 0 1.7rem; color: var(--muted); font-size: .9rem; }
+    footer .wrap { display: flex; flex-wrap: wrap; gap: .25rem 1rem; }
+    dialog { width: min(29rem, 100% - 2rem); border: 1px solid var(--line); border-radius: .85rem; padding: 1.35rem; color: var(--ink); }
+    dialog::backdrop { background: #102e2670; }
+    dialog h2 { font-size: 1.4rem; }
+    dialog p { margin: .65rem 0 1rem; }
+    dialog .actions { justify-content: flex-end; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+
+    @media (max-width: 48rem) {
+      .wrap { width: min(100% - 1.5rem, 40rem); }
+      .workbench { grid-template-columns: minmax(0, 1fr); padding-top: 1rem; }
+      .rail { position: static; max-height: none; }
+      .subjects { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .question-grid { grid-template-columns: repeat(10, 1fr); }
+    }
+    @media (max-width: 32rem) {
+      .question-grid { grid-template-columns: repeat(6, 1fr); }
+      .options { grid-template-columns: 1fr; }
+      .question { padding: .95rem; }
+    }
+  </style>
+</head>
+<body>
+  <header class="masthead">
+    <div class="wrap">
+      <p class="eyebrow">民國 109 年 · 土木工程技師</p>
+      <h1>選擇題練習</h1>
+      <p>六科共 30 題，每題選一個答案。建議作答時間 90 分鐘。</p>
+    </div>
+  </header>
+
+  <div class="wrap workbench">
+    <aside class="rail" aria-label="作答進度與題目導覽">
+      <div class="progress-line">
+        <strong id="progress-label">作答進度</strong>
+        <span id="progress-text" role="status">0 / 30 題</span>
+      </div>
+      <progress id="progress" value="0" max="30" aria-labelledby="progress-label"></progress>
+      <nav class="subjects" id="subjects" aria-label="科目"></nav>
+      <nav class="question-grid" id="question-nav" aria-label="題號"></nav>
+      <button type="button" class="button primary" id="rail-submit">交卷並計分</button>
+      <p class="storage-note" id="storage-note">作答進度會保存在這個瀏覽器。</p>
+    </aside>
+
+    <main id="exam">
+      <noscript>請啟用瀏覽器的 JavaScript，即可填選與交卷。</noscript>
+      <section class="result" id="result" aria-labelledby="result-heading" hidden>
+        <h2 id="result-heading" tabindex="-1">作答結果</h2>
+        <p class="score" id="score"></p>
+        <p id="breakdown"></p>
+        <button type="button" class="button" id="restart">重新作答</button>
+      </section>
+
+      <section aria-labelledby="subject-heading">
+        <header>
+          <p class="section-meta" id="section-meta"></p>
+          <h2 id="subject-heading" tabindex="-1"></h2>
+        </header>
+        <div class="question-list" id="questions"></div>
+        <div class="actions">
+          <button type="button" class="button" id="previous">上一科</button>
+          <button type="button" class="button primary" id="next">下一科</button>
+        </div>
+      </section>
+    </main>
+  </div>
+  <footer>
+    <div class="wrap">
+      <span>依考選部 109 年公開試題改編</span>
+      <a href="https://wwwq.moex.gov.tw/exam/wFrmExamQandASearch.aspx?e=109180&amp;y=2020" target="_blank" rel="noopener">考選部原題</a>
+      <a href="109年土木工程技師_選擇題練習卷.pdf">列印版 PDF</a>
+    </div>
+  </footer>
+
+  <dialog id="confirmation" aria-labelledby="confirmation-title" aria-describedby="confirmation-text">
+    <form method="dialog">
+      <h2 id="confirmation-title"></h2>
+      <p id="confirmation-text"></p>
+      <div class="actions">
+        <button class="button" value="cancel" autofocus>取消</button>
+        <button class="button primary" id="confirm-action" value="confirm">確認</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script type="application/json" id="exam-data">
+[
+  {
+    "name": "結構設計",
+    "code": "00110",
+    "questions": [
+      ["跨距 10 m 的簡支梁承受全跨均布靜載重 1.2 tf/m。跨中央的彎矩為多少？",["6 tf·m","15 tf·m","30 tf·m","60 tf·m"],"B","wL² ÷ 8 = 1.2 × 10² ÷ 8 = 15 tf·m。","1"],
+      ["同一跨距 10 m 的簡支梁在跨中央承受集中活載重 4.8 tf。僅考慮此活載重，跨中央的彎矩為多少？",["4.8 tf·m","6 tf·m","24 tf·m","12 tf·m"],"D","PL ÷ 4 = 4.8 × 10 ÷ 4 = 12 tf·m。","1"],
+      ["某樓版的活載重即時撓度上限採 L/360，其中 L 為跨距。若跨距為 10 m，撓度上限約為多少？",["27.8 mm","20.8 mm","41.7 mm","55.6 mm"],"A","將 10 m 換成 10,000 mm，再除以 360，得 27.8 mm。","1"],
+      ["組合角鋼柱兩端鉸接，長 2438.4 mm，組合斷面最小迴轉半徑為 33.8 mm。接合間距為 812.8 mm，單角鋼最小迴轉半徑為 16.6 mm，接合係數為 0.5。以整體長細比與 0.5 倍的單肢長細比做平方和開根，修正後的長細比約為多少？",["49.0","72.1","76.2","87.1"],"C","整體長細比約 72.14，修正項約 24.48。兩者平方和開根約 76.2。","3"],
+      ["受壓鋼構件的有效面積為 2361 mm²，降伏強度 Fy = 248 MPa，彈性挫屈應力 Fe = 185 MPa。依題給 Fcr = 0.658^(Fy/Fe) × Fy、設計強度 = 0.9 × Fcr × 有效面積，設計受壓強度約為多少？",["268 kN","301 kN","334 kN","527 kN"],"B","Fcr 約 141.5 MPa。設計強度為 0.9 × 141.5 × 2361，約 301 kN。","3"]
+    ]
+  },
+  {
+    "name": "施工法",
+    "code": "00120",
+    "questions": [
+      ["某瀝青混合料試驗的最低與最高瀝青含量分別為 5.85% 與 6.55%。兩者的全距為多少？",["0.70 個百分點","0.35 個百分點","1.40 個百分點","6.20 個百分點"],"A","全距是最大值減最小值，6.55 - 5.85 = 0.70 個百分點。","2"],
+      ["某批混合料的瀝青含量規格上限 6.40%。下列抽樣值中，超過規格上限的共有幾筆？\n6.22%、6.49%、6.55%、6.25%、6.30%、6.35%、6.00%、6.49%。",["1 筆","2 筆","3 筆","4 筆"],"C","超過 6.40% 的是兩筆 6.49% 和一筆 6.55%，共 3 筆。","2"],
+      ["定尺鋼筋須組立 50 公噸，工率為 1.85 人日/公噸，每人日工資為新臺幣 3,500 元。按工率估算且不加班，總人力費用為多少？",["175,000 元","322,000 元","325,500 元","323,750 元"],"D","總工數為 50 × 1.85 = 92.5 人日。乘以 3,500 元得 323,750 元。","3"],
+      ["既有鋼筋混凝土柱的補強目標是增加柱的剪力承載與核心混凝土的圍束。下列哪項措施最直接符合目的？",["在柱面重刷防水塗料","以鋼板包覆柱身並依設計緊密接合","只在柱側增設非結構隔間","以砂漿填平表面凹痕"],"B","鋼板包覆可提供橫向圍束，並依接合及構造設計改善柱的剪力行為。","1"],
+      ["地梁澆置混凝土前，下列哪一組最適合列入查驗項目？",["鋼筋位置與保護層、模板尺寸及支撐、模內清潔","只查出料單與混凝土車的排程","只查地坪面材與收邊尺寸","只查混凝土表面色差與拆模日期"],"A","澆置前應核對鋼筋、保護層與模板的尺寸、穩定和清潔狀態。","4"]
+    ]
+  },
+  {
+    "name": "結構分析",
+    "code": "00140",
+    "questions": [
+      ["一根梁的兩支承相距 6 m，左右各外伸 3 m。兩外伸段均承受 150 kN/m，兩支承間無載重，忽略梁自重。兩支承的鉛直反力各為多少？",["225 kN","300 kN","450 kN","900 kN"],"C","總載重為 2 × 3 × 150 = 900 kN。結構與載重對稱，兩支承各承擔 450 kN。","1"],
+      ["承上題，從左側外伸段對左支承截面取矩，該截面的彎矩絕對值為多少？",["675 kN·m","450 kN·m","900 kN·m","1350 kN·m"],"A","外伸段的合力為 450 kN，作用於距支承 1.5 m 處，彎矩絕對值為 675 kN·m。","1"],
+      ["若梁截面彎矩的絕對值為 675 kN·m，截面中性軸距最外緣 38 cm，截面二次矩為 329,239 cm⁴。最外緣的彎曲正應力絕對值約為多少？",["7,791 kPa","17,767 kPa","155,814 kPa","77,907 kPa"],"D","由 Mc/I 計算，c = 0.38 m、I = 0.00329239 m⁴，得約 77,907 kPa。","1"],
+      ["兩端鉸接的細長柱符合尤拉挫屈假設。若長度加倍，材料彈性模數與截面二次矩均不變，臨界挫屈荷重變為原來的多少？",["1/2","1/4","2 倍","4 倍"],"B","兩端鉸接的臨界荷重與柱長平方成反比，長度加倍時，荷重為原來的 1/4。","3"],
+      ["某桁架斜撐視為只能受拉。若假定該斜撐作用時，平衡分析得到壓力，在此模型下應如何重新分析？",["保留該壓力並視為拉力","將該壓力平均分配給相鄰兩桿","將該斜撐視為鬆弛、內力為零，再求平衡","直接將其桿力改為同大小的拉力"],"C","受拉構件在受壓方向會鬆弛。應以該桿不傳力的條件重新求平衡。","4"]
+    ]
+  },
+  {
+    "name": "工程測量",
+    "code": "00150",
+    "questions": [
+      ["沿一直線每隔 5 m 測得三個斷面，面積依序為 10、15、13 m²。用稜柱體法（兩端與中間面積權重為 1、4、1）估算此 10 m 區間的體積，約為多少？",["132.50 m³","138.33 m³","126.67 m³","83.00 m³"],"B","體積為 (10 ÷ 6) × (10 + 4 × 15 + 13) = 138.33 m³。","1"],
+      ["承上題，三個斷面面積的標準誤差均為 0.10 m²，且相互獨立，距離誤差可忽略。估計體積的標準誤差約為多少？",["0.17 m³","0.29 m³","1.00 m³","0.71 m³"],"D","依各項權重傳遞獨立誤差，(10 ÷ 6) × 0.10 × √(1² + 4² + 1²) 約為 0.71 m³。","1"],
+      ["已知 A 點東、北坐標為 (100.000, 200.000) m。由 A 至 B 的水平距離為 320.051 m，方位角由正北順時針量得 45°30′。B 點的東、北坐標約為多少？",["(328.277, 424.327) m","(324.327, 428.277) m","(-128.277, -24.327) m","(420.051, 200.000) m"],"A","東向增量為距離乘 sin 45°30′，北向增量為距離乘 cos 45°30′，各加回 A 點坐標。","2"],
+      ["水平視線下，用視距法測得前視水準尺上絲 1.260 m、下絲 0.760 m，乘常數為 100，加常數忽略。儀器到前視尺的水平距離為多少？",["0.50 m","17.60 m","50.00 m","76.00 m"],"C","上下絲讀數差為 0.500 m。乘以 100 得 50.00 m。","3"],
+      ["GNSS 差分定位時，哪個條件最有利於削弱基準站與移動站的共同大氣延遲？",["兩站分別觀測不同衛星","以不同時段的觀測值做差","刻意增加兩站距離","兩站距離短，且同時觀測相同衛星"],"D","短基線且同時觀測相同衛星時，兩站訊號經過的大氣條件較相似，差分較能消去共同誤差。","4"]
+    ]
+  },
+  {
+    "name": "營建管理",
+    "code": "00160",
+    "questions": [
+      ["依要徑法，活動 A 為 4 天。A 完工後，B（9 天）與 C（6 天）可同時開始，兩者均完成後才算工程完工。沒有其他限制時，預估工期為多少？",["13 天","10 天","15 天","19 天"],"A","兩條路徑分別為 4 + 9 = 13 天與 4 + 6 = 10 天，工期由較長的路徑決定。","1"],
+      ["一棟大樓有多個標準樓層，各工班依序進場且工項重複。哪一種工具最適合直接呈現各工班的生產速率與樓層間的施工節奏？",["成本 S 曲線","查核表","平衡線法（LOB）","組織架構圖"],"C","平衡線法以時間與樓層等重複單元呈現各工班進度，斜率可反映生產速率。","1"],
+      ["比較兩個方案時，方案甲初期造價較低，方案乙可達同等必要功能且全生命週期成本較低。何者最符合價值工程的評估方式？",["只按初期造價排序","優先採用工期最長的方案","只比較完工後第一年的成本","確認必要功能後，比較各方案的全生命週期成本"],"D","價值工程先釐清必要功能，再綜合比較方案的功能表現與全生命週期成本。","2"],
+      ["某工程的規劃價值 PV = 90 萬元、獲得價值 EV = 80 萬元、實際成本 AC = 100 萬元。成本變異 CV 和時程變異 SV 分別為多少？",["（20，10）萬元","（-20，-10）萬元","（-10，-20）萬元","（-10，10）萬元"],"B","CV = EV - AC = -20 萬元，SV = EV - PV = -10 萬元。","3"],
+      ["下列何者最符合全面品質管理（TQM）的精神？",["跨部門共同找出缺失成因，持續改善流程並追蹤結果","完工時才集中檢驗，缺失留待驗收處理","由單一部門負責品質，現場工班只管進度","每季公布缺失數量，維持作業流程不變"],"A","TQM 重視各部門共同參與、預防缺失與持續改善。","4"]
+    ]
+  },
+  {
+    "name": "大地工程學",
+    "code": "00130",
+    "questions": [
+      ["垂直光滑牆背後為水平無凝聚性回填，回填土有效摩擦角為 22°。依 Rankine 理論，主動土壓力係數 Ka 約為多少？",["0.375","0.530","0.455","2.198"],"C","Ka = (1 - sin 22°) ÷ (1 + sin 22°)，約為 0.455。","2"],
+      ["標準夯實試驗的某一測點，濕密度為 2150 kg/m³，含水量為 14.8%。該測點的乾密度約為多少？",["1815 kg/m³","1990 kg/m³","2468 kg/m³","1873 kg/m³"],"D","乾密度為濕密度除以 (1 + 含水量)，2150 ÷ 1.148 約為 1873 kg/m³。","3"],
+      ["土壤夯實圖上的無空氣孔隙曲線，代表土體達到哪個條件？",["飽和度為 100%","含水量為 0%","孔隙比為 0","每一點都是同一夯實能量下的實測最大乾密度"],"A","無空氣孔隙表示土中孔隙完全由水填滿，所以飽和度為 100%。","3"],
+      ["三軸壓密不排水試驗破壞時，總圍壓為 50 kPa，軸差應力為 57 kPa，孔隙水壓為 21 kPa。最大有效主應力為多少？",["29 kPa","86 kPa","107 kPa","128 kPa"],"B","最大總主應力為 50 + 57 = 107 kPa，扣除孔隙水壓 21 kPa 後為 86 kPa。","5"],
+      ["某基礎承受 675 kN 的斜向荷重，作用方向偏離鉛直線 12°。水平分力的大小約為多少？",["81 kN","144 kN","140 kN","660 kN"],"C","水平分力為 675 × sin 12°，約為 140 kN。","5"]
+    ]
+  }
+]
+  </script>
+  <script>
+    const letters = ["A", "B", "C", "D"];
+    const subjects = JSON.parse(document.querySelector("#exam-data").textContent);
+    const allQuestions = [];
+    subjects.forEach((subject, index) => {
+      subject.questions = subject.questions.map(([stem, options, answer, explanation, original]) => {
+        const question = {
+          number: allQuestions.length + 1, subject: index, stem, options, answer, explanation, original
+        };
+        allQuestions.push(question);
+        return question;
+      });
+    });
+
+    const storageKey = "civil-exam-109.practise.v1";
+    const get = id => document.getElementById(id);
+    const nodes = {
+      bar: get("progress"),
+      progress: get("progress-text"),
+      subjects: get("subjects"),
+      nav: get("question-nav"),
+      questions: get("questions"),
+      subject: get("subject-heading"),
+      meta: get("section-meta"),
+      previous: get("previous"),
+      next: get("next"),
+      submit: get("rail-submit"),
+      result: get("result"),
+      resultHeading: get("result-heading"),
+      score: get("score"),
+      breakdown: get("breakdown"),
+      storageNote: get("storage-note"),
+      dialog: get("confirmation"),
+      dialogTitle: get("confirmation-title"),
+      dialogText: get("confirmation-text"),
+      dialogAction: get("confirm-action")
+    };
+
+    function initialState() {
+      return { answers: Array(allQuestions.length).fill(null), subject: 0, submitted: false };
+    }
+
+    function storageUnavailable() {
+      nodes.storageNote.textContent = "此瀏覽器目前無法保存進度，請保留此頁直到完成作答。";
+    }
+
+    function restore() {
+      const state = initialState();
+      try {
+        const stored = JSON.parse(localStorage.getItem(storageKey) || "null");
+        if (!stored || !Array.isArray(stored.answers)) return state;
+        state.answers = state.answers.map((_, index) =>
+          letters.includes(stored.answers[index]) ? stored.answers[index] : null
+        );
+        if (Number.isInteger(stored.subject) && stored.subject >= 0 && stored.subject < subjects.length) {
+          state.subject = stored.subject;
+        }
+        state.submitted = stored.submitted === true;
+      } catch {
+        storageUnavailable();
+      }
+      return state;
+    }
+
+    let state = restore();
+    let pendingAction = null;
+
+    function save() {
+      try {
+        localStorage.setItem(storageKey, JSON.stringify(state));
+      } catch {
+        storageUnavailable();
+      }
+    }
+
+    function element(tag, className, text) {
+      const item = document.createElement(tag);
+      if (className) item.className = className;
+      if (text !== undefined) item.textContent = text;
+      return item;
+    }
+
+    function selected(question) {
+      return state.answers[question.number - 1];
+    }
+
+    function correct(question) {
+      return selected(question) === question.answer;
+    }
+
+    function answeredCount() {
+      return state.answers.filter(Boolean).length;
+    }
+
+    const subjectButtons = subjects.map((subject, index) => {
+      const button = element("button", "subject-tab");
+      const count = element("span");
+      button.type = "button";
+      button.append(element("span", "", subject.name), count);
+      button.addEventListener("click", () => showSubject(index, nodes.subject));
+      nodes.subjects.append(button);
+      return { button, count };
+    });
+
+    const jumpButtons = allQuestions.map(question => {
+      const button = element("button", "jump", String(question.number).padStart(2, "0"));
+      button.type = "button";
+      button.addEventListener("click", () => showSubject(question.subject, question.number));
+      nodes.nav.append(button);
+      return button;
+    });
+
+    function updateProgress() {
+      const total = allQuestions.length;
+      const answered = answeredCount();
+      nodes.bar.value = answered;
+      nodes.progress.textContent = answered + " / " + total + " 題";
+      subjectButtons.forEach(({ button, count }, index) => {
+        const questions = subjects[index].questions;
+        const tally = questions.filter(state.submitted ? correct : selected).length;
+        button.setAttribute("aria-current", String(index === state.subject));
+        count.textContent = tally + " / " + questions.length;
+        button.setAttribute("aria-label", subjects[index].name + "，" +
+          (state.submitted ? "答對 " : "已作答 ") + tally + " 題，共 " + questions.length + " 題");
+      });
+      allQuestions.forEach((question, index) => {
+        const button = jumpButtons[index];
+        const answer = selected(question);
+        let status = answer ? "answered" : "blank";
+        if (state.submitted) status = !answer ? "skipped" : correct(question) ? "correct" : "wrong";
+        const descriptions = { answered: "已作答", blank: "未作答", skipped: "未作答", correct: "答對", wrong: "答錯" };
+        button.dataset.state = status;
+        button.dataset.active = String(question.subject === state.subject);
+        button.setAttribute("aria-label", "第 " + question.number + " 題，" + descriptions[status]);
+        button.title = descriptions[status];
+      });
+    }
+
+    function renderQuestion(question) {
+      const id = "question-" + question.number;
+      const group = element("article", "question");
+      group.id = id;
+      group.tabIndex = -1;
+      group.setAttribute("aria-labelledby", id + "-title");
+
+      const title = element("h3", "question-title");
+      title.id = id + "-title";
+      const number = element("span", "number", String(question.number).padStart(2, "0"));
+      number.setAttribute("aria-label", "第 " + question.number + " 題");
+      title.append(number, element("span", "stem", question.stem));
+      group.append(title);
+
+      const options = element("div", "options");
+      if (question.options.some(option => option.length > 27)) options.classList.add("long");
+      options.setAttribute("role", "radiogroup");
+      options.setAttribute("aria-labelledby", title.id);
+
+      for (const [index, option] of question.options.entries()) {
+        const letter = letters[index];
+        const choice = element("label", "option");
+        const radio = element("input");
+        radio.type = "radio";
+        radio.name = id;
+        radio.value = letter;
+        radio.checked = selected(question) === letter;
+        radio.disabled = state.submitted;
+        radio.addEventListener("change", () => {
+          state.answers[question.number - 1] = letter;
+          save();
+          updateProgress();
+        });
+        if (state.submitted) {
+          choice.dataset.result = letter === question.answer ? "correct" : radio.checked ? "wrong" : "neutral";
+        }
+        choice.append(radio, element("span", "letter", letter + "."), element("span", "", option));
+        options.append(choice);
+      }
+      group.append(options);
+
+      if (state.submitted) {
+        const detail = element("div", "explanation");
+        const result = selected(question) ? "你的答案 " + selected(question) : "未作答";
+        detail.append(
+          element("strong", "", "正確答案 " + question.answer + " · " + result),
+          element("p", "", question.explanation),
+          element("small", "", "原題第 " + question.original + " 題改編")
+        );
+        group.append(detail);
+      }
+      return group;
+    }
+
+    function renderSubject() {
+      const { name, questions } = subjects[state.subject];
+      nodes.subject.textContent = name;
+      nodes.meta.textContent = "第 " + questions[0].number + "–" + questions.at(-1).number + " 題 · 每題 1 分";
+      nodes.questions.replaceChildren(...questions.map(renderQuestion));
+      nodes.previous.disabled = state.subject === 0;
+      const last = state.subject === subjects.length - 1;
+      nodes.next.hidden = last && state.submitted;
+      nodes.next.textContent = last ? "交卷並計分" : "下一科";
+    }
+
+    function showSubject(index, target) {
+      const changed = state.subject !== index;
+      state.subject = index;
+      if (changed) {
+        save();
+        renderSubject();
+        updateProgress();
+      }
+      const destination = typeof target === "number" ? get("question-" + target) : target;
+      if (destination) {
+        destination.focus({ preventScroll: true });
+        destination.scrollIntoView({ block: "start" });
+      }
+    }
+
+    function render() {
+      updateProgress();
+      renderSubject();
+      nodes.submit.hidden = state.submitted;
+      nodes.result.hidden = !state.submitted;
+      if (state.submitted) {
+        const points = allQuestions.filter(correct).length;
+        const answered = answeredCount();
+        const total = allQuestions.length;
+        nodes.score.textContent = points + " / " + total + " 分";
+        nodes.breakdown.textContent = "答對 " + points + " 題 · 答錯 " +
+          (answered - points) + " 題 · 未作答 " + (total - answered) + " 題";
+      }
+    }
+
+    function ask(title, text, actionLabel, action) {
+      pendingAction = action;
+      nodes.dialogTitle.textContent = title;
+      nodes.dialogText.textContent = text;
+      nodes.dialogAction.textContent = actionLabel;
+      nodes.dialog.returnValue = "cancel";
+      nodes.dialog.showModal();
+    }
+
+    function submit() {
+      const unanswered = allQuestions.length - answeredCount();
+      ask("確定交卷？",
+        unanswered ? "還有 " + unanswered + " 題未作答。交卷後可查看分數與解析。" : "已完成全部題目。交卷後可查看分數與解析。",
+        "確認交卷", () => {
+          state.submitted = true;
+          save();
+          render();
+          nodes.resultHeading.focus({ preventScroll: true });
+          nodes.result.scrollIntoView({ block: "start" });
+        });
+    }
+
+    nodes.dialog.addEventListener("close", () => {
+      const action = pendingAction;
+      pendingAction = null;
+      if (nodes.dialog.returnValue === "confirm") action?.();
+    });
+    nodes.previous.addEventListener("click", () => showSubject(state.subject - 1, nodes.subject));
+    nodes.next.addEventListener("click", () => {
+      if (state.subject + 1 < subjects.length) showSubject(state.subject + 1, nodes.subject);
+      else submit();
+    });
+    nodes.submit.addEventListener("click", submit);
+    get("restart").addEventListener("click", () => {
+      ask("重新作答？", "上次作答與分數將被清除。", "重新作答", () => {
+        state = initialState();
+        save();
+        render();
+        nodes.subject.focus({ preventScroll: true });
+        nodes.subject.scrollIntoView({ block: "start" });
+      });
+    });
+    render();
+  </script>
+</body>
+</html>
