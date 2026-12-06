@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>課程探險島｜人物流程導覽</title>
+<style>
+:root{color-scheme:light;--ink:#203f35;--forest:#20513f;--mint:#dbf1c0;--line:#cdd6c9;--paper:#fafbf5;font-family:"DM Sans","Microsoft JhengHei",system-ui,sans-serif;color:var(--ink);background:#eef1e7}
+*{box-sizing:border-box}body{margin:0}button,a{font:inherit}button{cursor:pointer}button:focus-visible,a:focus-visible,[role=button]:focus-visible{outline:3px solid #cf691c;outline-offset:4px}
+header{height:66px;background:#173f32;color:#f4f7e8;display:flex;align-items:center;justify-content:space-between;padding:0 max(5vw,20px)}.brand{font-weight:850;letter-spacing:.09em;display:flex;align-items:center;gap:12px}.brand svg{width:30px;height:30px}.edition{font:700 .82rem ui-monospace,monospace;letter-spacing:.12em;color:#c6ddbc}
+main{width:min(1300px,93%);margin:30px auto 26px}.intro{display:flex;justify-content:space-between;gap:20px;align-items:flex-end;margin-bottom:22px}.intro h1{margin:0;font-size:clamp(2rem,3.6vw,3.25rem);line-height:1.15;letter-spacing:-.055em}.intro p{margin:10px 0 0;color:#516557}.modes{display:flex;background:#e0e6d9;border:1px solid #c8d2c3;border-radius:12px;padding:4px;flex-shrink:0}.modes button{background:transparent;color:#385344;border:0;border-radius:8px;padding:9px 14px;font-weight:750}.modes button[aria-pressed=true]{background:var(--forest);color:white}
+.board{overflow:hidden;background:var(--paper);border:1px solid #bac8b7;border-radius:20px;box-shadow:0 6px 22px #3247300b}.maphead{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding:13px 22px}.maphead h2{font-size:1rem;margin:0}.legend{font-size:.86rem;color:#506656}.diamond{display:inline-block;width:10px;height:10px;background:#e7c178;transform:rotate(45deg);margin-right:6px}.square{display:inline-block;background:#b4d9c3;width:11px;height:11px;border-radius:3px;margin:0 6px 0 14px}
+.chart{position:relative;background-color:#f5f7eb;background-image:radial-gradient(#b6c5ad .8px,transparent 1px);background-size:16px 16px}.chart svg{width:100%;height:auto;display:block}.node{cursor:pointer}.node:hover .shape,.node:focus .shape{stroke:#204f40;stroke-width:3}.node text{fill:var(--ink);font-family:inherit;font-weight:750;pointer-events:none}.node .kicker{font:700 12px ui-monospace,monospace;letter-spacing:1px}.edge-label{font:800 14px system-ui;fill:#314c3d;paint-order:stroke;stroke:#f5f7eb;stroke-width:6;stroke-linejoin:round}
+.guide{border-top:1px solid var(--line);padding:20px 24px;display:grid;grid-template-columns:54px 1fr auto;gap:15px;align-items:center;background:#fffef8}.portrait{display:grid;place-items:center;height:54px;border-radius:14px;background:#e1edcc;border:1px solid #c1d0af}.portrait svg{height:45px;width:45px}.guide small{color:#577450;font-weight:700}.guide h3{margin:3px 0;font-size:1.2rem}.guide p{margin:4px 0 0;color:#506052;line-height:1.55}.actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.action{border:1px solid #9aaf9d;border-radius:9px;background:white;color:var(--forest);padding:10px 16px;font-weight:750;text-decoration:none}.action.primary{background:var(--forest);color:#fff;border-color:var(--forest)}.action:hover{filter:brightness(.94)}.trail{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:12px 4px;color:#526453;font-size:.9rem}.trail p{margin:0}.tools{display:flex;gap:10px;flex-shrink:0}.tools button{background:transparent;border:0;color:var(--forest);text-decoration:underline;text-underline-offset:4px;padding:5px}.tools button:disabled{color:#828d80;cursor:default}.defs{position:absolute;width:0;height:0;overflow:hidden}
+@media(max-width:800px){.intro{align-items:start;flex-direction:column}.guide{grid-template-columns:48px 1fr}.actions{grid-column:2}.portrait{height:48px}.intro h1{font-size:2.3rem}}
+@media(max-width:600px){header{height:50px}.edition{font-size:.75rem}main{width:94%;margin-top:18px}.intro{gap:12px;margin-bottom:14px}.intro h1{font-size:2rem}.intro p{font-size:.95rem;margin-top:6px}.maphead{padding:10px 14px}.guide{padding:14px;gap:9px}.actions{grid-column:1/-1}.trail{align-items:flex-start;flex-direction:column;gap:4px}.legend{font-size:.8rem}}
+#island{position:relative;background:linear-gradient(#d8eeeb,#e8f4dc);overflow:hidden}#world{display:block;width:100%;height:clamp(320px,48vh,540px);touch-action:none;cursor:grab}#world:active{cursor:grabbing}.viewbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 14px;border-top:1px solid var(--line);background:#f8fbf1}.viewbar button,.maphead button{border:1px solid #b4c6b8;border-radius:8px;padding:6px 10px;background:white;color:var(--forest);font-weight:650}.viewbar small{margin-right:auto}.viewbar button[aria-pressed=true]{background:#20513f;color:white}.maphead{flex-wrap:wrap}.chart[hidden],#island[hidden]{display:none}dialog{border:1px solid var(--line);border-radius:18px;color:var(--ink);width:min(460px,90%);padding:24px}dialog::backdrop{background:#16352bb3}dialog button{margin:5px 5px 5px 0}#feedback{min-height:1.6em}
+</style>
+</head>
+<body>
+<svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
+<g id="scout" shape-rendering="crispEdges"><path fill="#233e34" d="M8 2h9v2h3v3h3v3h-3v7h-2v2h2v6h-3v4h-5v-4h-2v4H5v-4H3v-8h3v-7H2V7h3V4h3z"/><path fill="#eab664" d="M8 4h9v3h4v1H4V7h4z"/><path fill="#ffdaa2" d="M9 10h9v6h-2v2H9zM4 20h3v4H4zM17 19h2v4h-2z"/><path fill="#3a6142" d="M7 18h10v7H7z"/><path fill="#f28d53" d="m9 18 7 0-3 5z"/><path fill="#27392c" d="M11 11h1v2h-1zM16 11h1v2h-1z"/><path fill="#99ad83" d="M8 24h8v2H8z"/></g>
+<g id="pine"><path d="M0 21h4v9H0z" fill="#9fa98a"/><path d="m2 0-9 15h4l-6 9h22l-6-9h4z" fill="#b5c9a4" stroke="#91ab86"/></g>
+</defs></svg>
+<header><div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="m2 22 9-16 5 8 4-7 10 15-14 6z" fill="#bcde91"/><path d="m10 15 2-4 4 7 4-6 4 6-5-2-3 5z" fill="#f1f1c8"/></svg>AI 實作教室</div><span class="edition">第 07 堂</span></header>
+<main><section class="intro"><div><h1>課程探險島</h1><p>跟著導覽員小森回答問題，找到適合你的實作課。</p></div><nav class="modes" aria-label="導覽模式"><button id="decide" aria-pressed="true">需求判斷</button><button id="order" aria-pressed="false">依序導覽</button></nav></section>
+<section class="board"><div class="maphead"><h2 id="mapTitle">3D 環繞課程島</h2><button id="switchView">查看平面流程圖</button></div>
+<div id="island"><canvas id="world" tabindex="0" aria-label="立體課程島。左右鍵旋轉，上下鍵調整俯角，加減鍵縮放。亦可切換平面流程圖。"></canvas><div class="viewbar"><small>拖曳環繞 · 滾輪縮放 · 點站牌到訪</small><button id="spin" aria-pressed="false">自動環繞</button><button id="smaller" aria-label="縮小">−</button><button id="larger" aria-label="放大">＋</button><button id="homeView">視角復位</button></div></div>
+<div class="chart" hidden><svg id="map" aria-label="互動課程流程圖"></svg></div>
+<div class="guide"><div class="portrait"><svg viewBox="0 0 26 32" aria-hidden="true"><use href="#scout"/></svg></div><div aria-live="polite" aria-atomic="true"><small>導覽員・小森</small><h3 id="question"></h3><p id="detail"></p></div><div id="actions" class="actions"></div></div></section>
+<div class="trail"><p id="trail"></p><div class="tools"><button id="back">回上一步</button><button id="reset">重新出發</button></div></div></main>
+<dialog id="exercise"><h2 id="exerciseTitle"></h2><p id="prompt"></p><div id="options"></div><p id="feedback" role="status"></p><button class="action" id="closePractice">返回課程島</button></dialog>
+<script>
+const lessons = [
+  ['計算機','輸入數字和運算符號，先用一個加法熟悉按鍵與鍵盤操作。','開啟計算機','','#b7ddca'],
+  ['建照費用試算','輸入建築面積等條件，看看工程造價和各項費用如何變動。','開啟試算頁','','#f4d297'],
+  ['公文歸檔','打開一份已歸檔公文，對照檔名中的日期、單位與主旨。','查看歸檔範例','','#cbd6ed'],
+  ['考古題練習','從土木工程技師考古題挑一道作答，再檢查答案。','開始練題','','#f2cbb6'],
+];
+const questions = {
+  start:['需要計算數字嗎？','想算金額或做四則運算，請選「是」。','fee','organize'],
+  fee:['要套用建照費率嗎？','建照掛件費用有專用的試算頁。一般加減乘除可以用計算機。',1,0],
+  organize:['需要將公文歸檔嗎？','要整理公文，請選「是」。要用考古題練習作答，請選「否」。',2,3]
+};
+const $ = id => document.getElementById(id);
+const ns = 'http://www.w3.org/2000/svg';
+function svg(tag, attrs, parent, content){
+  const el = document.createElementNS(ns,tag);
+  for(const [key,value] of Object.entries(attrs)) el.setAttribute(key,value);
+  if(content !== undefined) el.textContent = content;
+  parent.append(el);
+  return el;
+}
+const ordinals = ['一','二','三','五'];
+const compact = matchMedia('(max-width:600px)');
+let mode='decide', history=['start'], travel=null;
+const current=()=>history[history.length-1];
+const isLesson=id=>typeof id==='number';
+const title=id=>isLesson(id)?lessons[id][0]:questions[id][0];
+function go(id){
+  if(id===current()) return;
+  history.push(id);
+  render(true);
+}
+function changeMode(next){
+  mode=next;
+  history=[mode==='order'?0:'start'];
+  render();
+}
+function layout(){
+  const pos=new Map(), links=[];
+  function connect(from,to,label=''){links.push({from,to,label});}
+  let w=1120,h=424;
+  const id=current();
+  if(mode==='order'){
+    if(compact.matches){
+      w=360;h=40+lessons.length*66;
+      lessons.forEach((_,n)=>pos.set(n,[180,40+n*66]));
+    }else{
+      h=245; lessons.forEach((_,i)=>pos.set(i,[140+i*280,124]));
+    }
+    for(let n=0;n<lessons.length-1;n++) connect(n,n+1);
+  }else if(compact.matches){
+    w=360;h=248;
+    if(isLesson(id)){
+      const parent=history[history.length-2];
+      pos.set(parent,[180,64]);pos.set(id,[180,190]);
+      connect(parent,id,questions[parent][2]===id?'是':'否');
+    }else{
+      pos.set(id,[180,64]);
+      questions[id].slice(2).forEach((child,i)=>{pos.set(child,[88+184*i,190]);connect(id,child,i?'否':'是');});
+    }
+  }else{
+    pos.set('start',[560,58]);pos.set('fee',[285,200]);pos.set('organize',[835,200]);
+    [1,0,2,3].forEach((n,i)=>pos.set(n,[147.5+i*275,345]));
+    for(const [q,data] of Object.entries(questions)){connect(q,data[2],'是');connect(q,data[3],'否');}
+  }
+  return {pos,links,w,h};
+}
+function renderMap(animate){
+  if(travel) cancelAnimationFrame(travel);
+  const map=$('map'),{pos,links,w,h}=layout(),id=current(),small=compact.matches;
+  map.replaceChildren();map.setAttribute('viewBox','0 0 '+w+' '+h);
+  const defs=svg('defs',{},map);
+  for(const [name,color] of [['route','#74947d'],['active','#286042']]){
+    const marker=svg('marker',{id:name,viewBox:'0 0 10 10',refX:9,refY:5,markerWidth:5,markerHeight:5,orient:'auto'},defs);
+    svg('path',{d:'M0 0 10 5 0 10z',fill:color},marker);
+  }
+  if(!small){
+    for(const [x,y] of [[23,38],[47,54],[1033,38],[1058,50],[1074,27],[36,266],[61,279],[1041,276]]){
+      svg('use',{href:'#pine',transform:'translate('+x+' '+y+')',opacity:.74},map);
+    }
+  }
+  const halfWidth=n=>isLesson(n)?(small?70:79):(small?85:111);
+  const halfHeight=n=>isLesson(n)?(small?23:32):(small?28:30);
+  let animationPoints;
+  for(const {from,to,label} of links){
+    const [x,y]=pos.get(from),[u,v]=pos.get(to);
+    let points,tagX,tagY;
+    if(y===v){
+      const direction=Math.sign(u-x);
+      points=[[x+direction*halfWidth(from),y],[u-direction*(halfWidth(to)+4),v]];
+    }else{
+      const top=y+halfHeight(from),bottom=v-halfHeight(to)-4;
+      // Place sibling branches at the same height, including the longer left branch.
+      const mid=(top+bottom)/2;
+      points=[[x,top],[x,mid],[u,mid],[u,bottom]];
+      tagX=x===u?x+14:(x+u)/2;tagY=mid-5;
+    }
+    const visited=mode==='order'?to<=id:history.includes(from)&&history.includes(to);
+    svg('polyline',{points:points.map(p=>p.join(',')).join(' '),fill:'none',stroke:visited?'#286042':'#74947d','stroke-width':visited?3.5:2.5,'stroke-linejoin':'round','marker-end':'url(#'+(visited?'active':'route')+')'},map);
+    if(label) svg('text',{x:tagX,y:tagY,'text-anchor':'middle',class:'edge-label'},map,label);
+    if(from===history[history.length-2]&&to===id) animationPoints=[[x,y],...points,[u,v]];
+  }
+  for(const [n,[x,y]] of pos){
+    const leaf=isLesson(n),a=halfWidth(n),b=halfHeight(n),chosen=n===id;
+    const parent=current(),choices=questions[parent]?.slice(2)||[];
+    const allowed=mode==='order'||choices.includes(n);
+    const g=svg('g',{transform:'translate('+x+' '+y+')',class:allowed?'node':'node-static'},map);
+    if(allowed){
+      g.setAttribute('role','button');g.setAttribute('tabindex','0');g.setAttribute('aria-label',title(n));
+      g.addEventListener('click',()=>go(n));
+      g.addEventListener('keydown',event=>{if(['Enter',' '].includes(event.key)){event.preventDefault();go(n);}});
+    }
+    const style={class:'shape',fill:leaf?lessons[n][4]:chosen?'#f2cd7e':'#fff2cc',stroke:chosen?'#244f36':'#84967b','stroke-width':chosen?3:1.4};
+    if(leaf) svg('rect',{x:-a,y:-b,width:2*a,height:2*b,rx:10,...style},g);
+    else svg('path',{d:'M '+(-a)+' 0 '+(-a+20)+' '+(-b)+' '+(a-20)+' '+(-b)+' '+a+' 0 '+(a-20)+' '+b+' '+(-a+20)+' '+b+' Z',...style},g);
+    if(leaf) svg('text',{x:0,y:small?-5:-7,'text-anchor':'middle',class:'kicker',fill:'#405646','font-size':12},g,'第'+ordinals[n]+'堂');
+    const label=title(n);
+    const textSize=small?(leaf?15:14):(leaf?18:17);
+    svg('text',{x:0,y:leaf?(small?14:17):6,'text-anchor':'middle','font-size':textSize,'font-weight':750,fill:'#203f35'},g,label);
+  }
+  const [x,y]=pos.get(id),offset=halfHeight(id);
+  const avatar=svg('g',{'pointer-events':'none','aria-hidden':'true'},map);
+  svg('use',{href:'#scout',transform:'translate(-12 -28) scale(.94)'},avatar);
+  const end=[x+halfWidth(id)*.57,y-offset+4];
+  function place(p){avatar.setAttribute('transform','translate('+p[0]+' '+p[1]+')');}
+  if(animate && animationPoints && !matchMedia('(prefers-reduced-motion: reduce)').matches){
+    const coords=[...animationPoints,end], lengths=coords.slice(1).map((p,i)=>Math.hypot(p[0]-coords[i][0],p[1]-coords[i][1]));
+    const total=lengths.reduce((a,b)=>a+b,0),start=performance.now();
+    function frame(time){
+      let d=Math.min(1,(time-start)/680)*total;
+      for(let i=0;i<lengths.length;i++){
+        if(lengths[i]>0 && d<=lengths[i]){
+          const t=d/lengths[i];place(coords[i].map((value,k)=>value+t*(coords[i+1][k]-value)));break;
+        }
+        d-=lengths[i];
+      }
+      if(time-start<680) travel=requestAnimationFrame(frame);else place(end);
+    }
+    place(coords[0]);travel=requestAnimationFrame(frame);
+  }else place(end);
+}
+function action(label,callback,primary=false){
+  const el=document.createElement('button');el.className='action'+(primary?' primary':'');el.textContent=label;el.onclick=callback;$('actions').append(el);
+}
+function render(animate=false){
+  const id=current(),ordered=mode==='order',leaf=isLesson(id);
+  $('decide').setAttribute('aria-pressed',String(!ordered));$('order').setAttribute('aria-pressed',String(ordered));
+  $('mapTitle').textContent=ordered?'四站參觀路線':'需求判斷流程圖';
+  $('question').textContent=leaf?'第'+ordinals[id]+'堂・'+title(id):title(id);
+  $('detail').textContent=leaf?lessons[id][1]:questions[id][1];
+  $('actions').replaceChildren();
+  if(leaf){
+    action('站內練習',()=>practice(id),true);
+    if(id===3 && /^https?:$/.test(location.protocol)){
+      const link=document.createElement('a');link.className='action';link.href='../index.html';link.target='_blank';link.rel='noopener';link.textContent=lessons[id][2];$('actions').append(link);
+    }
+    if(ordered && id<lessons.length-1) action('前往下一站',()=>go(id+1));
+    else action(ordered?'回到第一站':'探索其他需求',()=>changeMode(mode));
+  }else{
+    action('是',()=>go(questions[id][2]),true);action('否',()=>go(questions[id][3]));
+  }
+  $('back').disabled=history.length<2;$('reset').disabled=history.length<2;
+  const decisions=history.slice(1).map((n,i)=>questions[history[i]]?.[2]===n?'是':'否');
+  $('trail').textContent=ordered?'目前位置　'+(id+1)+' / '+lessons.length:history.length===1?'從起點出發，選擇「是」或「否」。':'你的路線　'+decisions.join(' → ')+(leaf?' → '+title(id):'');
+  renderMap(animate);
+  updateIsland(animate);
+}
+$('back').onclick=()=>{if(history.length>1){history.pop();render();}};
+$('reset').onclick=()=>changeMode(mode);
+$('decide').onclick=()=>{if(mode!=='decide')changeMode('decide');};
+$('order').onclick=()=>{if(mode!=='order')changeMode('order');};
+compact.addEventListener('change',()=>renderMap(false));
+</script>
+<script src="island.js"></script>
+</body></html>
